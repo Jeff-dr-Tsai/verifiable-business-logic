@@ -9,6 +9,8 @@ javac --release 21 -encoding UTF-8 -d out examples/java/exhibit/Publishing.java 
 java -cp out exhibit.Verify
 ```
 
+第一行列出改判的輸入，接著三行 `PASS` 分別確認政策差異、錯誤化簡的反例，以及命令和回報的處理。第二行的 `7 reason sets missed` 是刻意讓「原本通過才查字幕」漏掉七筆理由。可對照[完整推導](../../docs/logical-simplification.md)。
+
 ## 沿著這一筆輸入走
 
 展品 `poster` 第 8 版要上公開網站。同一項目、版本、通路已核准。編輯具備發布資格，署名確認完畢，影片的字幕仍未確認。

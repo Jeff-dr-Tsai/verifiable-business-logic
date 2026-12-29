@@ -2,9 +2,26 @@
 
 Discussion draft v0.1 · [繁體中文全文](README.md)
 
-An editor approved revision 7 of an exhibition video. The file was then replaced with revision 8. A dashboard still reads “Approved.” Which revision may the museum publish?
+A museum approved revision 7 of a video. An editor replaced it with revision 8 and has yet to confirm the captions. Publication is already blocked. Should the system still check the captions?
 
-Two histories can produce the same screen and require different decisions. If the stored data erased that difference, even a perfect implementation of the current query cannot recover it. Start by identifying the smallest fact that distinguishes the histories.
+If the editor wants to fix every problem in one round, stopping at the first rejection leaves work off the list. **How far we can simplify a rule depends on which answers we need to preserve.**
+
+[Run the example](examples/java/) · [Read the derivation in Chinese](docs/logical-simplification.md) · [Submit a counterexample](https://github.com/Jeff-dr-Tsai/verifiable-business-logic/issues/new?template=counterexample.md)
+
+## Eight scenarios, one caption rule
+
+V2 adds a review reason for public videos with unconfirmed captions. Hold those facts fixed and vary permission, approval match and credit confirmation. Each of the eight combinations gains the same reason. None loses an existing reason. The caption check can ignore those three inputs, even though the overall decision still needs them.
+
+Cross those eight combinations with eight channel and media cases. The resulting 64 inputs let us ask two different questions.
+
+| Comparison | Different reason sets | Different verdicts |
+| --- | ---: | ---: |
+| Policy change from V1 to V2 | 8 | 1 |
+| V2 vs. checking captions only after a V1 pass | 7 | 0 |
+
+The shortcut gets all 64 verdicts right and misses seven corrections. The Java example reproduces both comparisons against a finite set of cases.
+
+We first define the mathematical function a business rule should compute. We can then compare a plain conditional, a Strategy, a SQL query or a composition of functions against that definition. A counterexample can reveal either a missing fact or a condition we removed too early.
 
 ## One program, different paths to understanding it
 
@@ -38,8 +55,6 @@ The proposal combines familiar practices in a reviewable contract. Teams can kee
 
 ## Run one example
 
-A fictional museum publishes articles and videos internally or to a public website. V2 adds a review requirement for public videos with unconfirmed captions. The new rule cannot clear an existing objection.
-
 Run from the repository root with JDK 21 or newer. The example has no external dependencies.
 
 ```shell
@@ -47,7 +62,15 @@ javac --release 21 -encoding UTF-8 -d out examples/java/exhibit/Publishing.java 
 java -cp out exhibit.Verify
 ```
 
-[Publishing.java](examples/java/exhibit/Publishing.java) computes a decision, a set of reasons and a separate state transition. [Verify.java](examples/java/exhibit/Verify.java) declares expected results with two independent tables. Of 64 input combinations, 8 gain a reason and only 1 changes verdict. The exercise covers this finite input model. A real system also needs to handle stale data, concurrent writers and delivery failures.
+[Publishing.java](examples/java/exhibit/Publishing.java) computes a decision, a set of reasons and a separate state transition. [Verify.java](examples/java/exhibit/Verify.java) checks the implementation against two manually specified tables. It prints the input whose verdict changed, followed by three summaries.
+
+```text
+PASS 64 inputs x 2 policies | 8 reason sets changed | 1 verdict changed
+PASS shortcut comparison | 7 reason sets missed | 0 verdicts changed
+PASS approval scope, command identity, duplicate request, uncertain outcome, replay
+```
+
+The second line confirms that the test detected the expected omissions in a deliberately flawed shortcut. The example never publishes real content. Stale data, concurrent writers and delivery failures need separate checks.
 
 Try replacing the verdict function with one that always denies publication. It still satisfies “adding restrictions cannot relax a decision.” A simple positive example catches the error. Properties and independent expected outcomes cover different mistakes.
 

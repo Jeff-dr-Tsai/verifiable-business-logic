@@ -1,6 +1,10 @@
-# 邀請一起測試這六項原則
+# 一起找出不能再化簡的地方
 
 最有幫助的貢獻是一個具體的反例、另一個產業的案例，或一個更簡單、仍能通過相同驗收的實作。使用自然語言就能參與。
+
+可以直接[開一則 Issue](https://github.com/Jeff-dr-Tsai/verifiable-business-logic/issues/new?template=counterexample.md)。例如在[字幕規則](docs/logical-simplification.md)中，哪一種新需求會讓我們必須重新考慮發布資格？請指出哪兩筆原本可以合併的情境，現在必須有不同答案。
+
+English contributions are welcome. [Open an issue](https://github.com/Jeff-dr-Tsai/verifiable-business-logic/issues/new?template=counterexample.md) with a small fictional example, the expected outcome, and the assumption it challenges. No code is required.
 
 ## 可以直接貼到討論串的格式
 
@@ -30,4 +34,4 @@
 - 討論 AI 協作時，說明提供給模型的資料、獨立驗收條件和實際結果。人與 AI 都可能從同一段文字推出同一個錯誤答案。
 - 若提出新的抽象，請展示它消除了哪一種重工，以及帶來什麼代價。
 
-可將這些內容用於提案所在儲存庫的 Issue、討論串或程式碼審查。採用哪種管道由維護者決定。
+若提交 Pull Request，請說明修改的是業務規格、實作還是文件。修改 Java 範例時，請依[驗證步驟](docs/verification.md)執行測試，附上結果與預期差異。純文件討論只需指出相關段落。

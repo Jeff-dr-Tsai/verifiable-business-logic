@@ -1,6 +1,8 @@
-# Java 開發規範第 2 章修訂提案
+# Java 開發規範範例｜函數式設計與副作用邊界
 
-供審閱，尚未套用。下方第 2 章可直接替換原 `2.1` 與 `2.2` 所在章節。範例採用[展覽發布案例](verifiable-business-logic/examples/java/README.md)的型別，正式規範只需保留章節本文。完整設計動機與人、AI 的不同閱讀路徑留在[設計文章](verifiable-business-logic/docs/functional-thinking.md)。
+[回首頁](../README.md) · [展覽發布案例](../examples/java/) · [設計動機](functional-thinking.md)
+
+以下示範如何把研究中的原則寫成團隊開發規範。章節編號僅供參考。採用前，先用自己的業務案例核對哪些規則可以合併、哪些證據要保留。
 
 ---
 
@@ -11,6 +13,7 @@
 ### 2.1 明列輸入與結果
 
 - **Data First**　先找兩個應有不同答案、目前卻無法區分的案例。補齊必要事實。例如內容換版後，僅有「已核准」就不夠，還需核對核准對象、版本和通路。
+- **邏輯化簡**　先約定要保留的決定、理由和動作。把相近情境配對，找出不影響特定結果的條件，再用相鄰反例檢查化簡邊界。參見[字幕規則的推導](logical-simplification.md)。
 - **Pure Function**　判斷用到的時間、政策、權限等事實由外層取得，以固定值傳入。相同輸入應得到相同結果，且判斷過程不寫入外部狀態。集合及元素需避免被外部修改。
 - 後續需要解釋或稽核時，保留決定、理由與來源。明確區分資料不足、業務拒絕及執行故障。只需要一個布林答案時，可直接使用具名方法或 `Predicate<T>`。
 
@@ -66,7 +69,5 @@ static List<Decision> inspect(List<Facts> inputs, Policy policy) {
 答案由需求與案例獨立給出。讓人或 AI 寫測試時，避免直接使用被測的判斷函數產生預期值。
 
 ---
-
-**配套編輯建議**　目錄改為「2. 函數式設計與副作用邊界」。現有目錄把 Stream 列成第 5 章，實際內容在第 2 章。可將 Stream 的入口指向 `2.3`，讓第 5 至 8 章依序對應錯誤處理、測試規範、Package 結構建議、程式碼風格。建議在 `1.1` 保留「中間值能清楚表達業務語意」這個例外。
 
 **核對依據**　[Java Function](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html) 說明函數組合。[Stream 的副作用說明](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html) 解釋中間步驟可能被省略。[JLS 14.20.2](https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.2) 說明 `finally` 再拋出例外可能取代原有結果。[Reactor Mono.doFinally](https://projectreactor.io/docs/core/release/api/reactor/core/publisher/Mono.html#doFinally(java.util.function.Consumer)) 涵蓋完成、錯誤與取消。

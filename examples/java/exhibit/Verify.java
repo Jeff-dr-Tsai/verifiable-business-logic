@@ -59,7 +59,8 @@ public final class Verify {
     static Facts input(Base b, Format m) {
 
         var current = new Edition("poster", 8, m.channel());
-        var approved = b.matched() ? current : new Edition("poster", 7, m.channel());
+        // 核准紀錄可由另一個來源重建，內容相同時也可能是不同物件。
+        var approved = new Edition("poster", b.matched() ? 8 : 7, m.channel());
 
         return new Facts(current, Optional.of(approved), b.permission(), b.credit(), m.media());
     }
@@ -90,11 +91,26 @@ public final class Verify {
         return actual;
     }
 
+    // 刻意模擬錯誤的化簡。V2 唯一新增的檢核只在 V1 通過後才執行。
+    static Decision checkCaptionsOnlyAfterPass(Decision before) {
+
+        var facts = before.facts();
+
+        if (before.verdict() == PASS && facts.current().channel() == PUBLIC
+                && facts.media() instanceof Video video && !video.captionsConfirmed()) {
+
+            return new Decision(facts, V2, Set.of(CAPTION_PENDING));
+        }
+
+        return new Decision(facts, V2, before.reasons());
+    }
+
     static void verifyMatrix() {
 
         int inputs = 0;
         int reasonsChanged = 0;
         int decisionsChanged = 0;
+        int missedCaptions = 0;
         var distinct = new HashSet<Facts>();
         check(EnumSet.allOf(Policy.class).equals(Set.of(V1, V2)), "extend the policy matrix");
         check(EnumSet.allOf(Channel.class).equals(Set.of(INTERNAL, PUBLIC)), "extend the channel matrix");
@@ -106,6 +122,17 @@ public final class Verify {
                 check(distinct.add(before.facts()), "duplicate row");
                 check(after.reasons().containsAll(before.reasons()), "lost reason");
                 check(rank(after.verdict()) >= rank(before.verdict()), "weakened decision");
+
+                var shortcut = checkCaptionsOnlyAfterPass(before);
+                check(shortcut.verdict() == after.verdict(), "shortcut changed verdict for " + before.facts());
+
+                if (!shortcut.reasons().equals(after.reasons())) {
+                    var missing = new HashSet<>(after.reasons());
+                    missing.removeAll(shortcut.reasons());
+                    check(missing.equals(Set.of(CAPTION_PENDING)) && after.reasons().containsAll(shortcut.reasons()),
+                            "unexpected shortcut difference for " + before.facts());
+                    missedCaptions++;
+                }
 
                 if (!after.reasons().equals(before.reasons())) {
                     reasonsChanged++;
@@ -120,7 +147,9 @@ public final class Verify {
             }
         }
         check(inputs == 64 && reasonsChanged == 8 && decisionsChanged == 1, "unexpected impact");
+        check(missedCaptions == 7, "unexpected missed captions " + missedCaptions);
         System.out.println("PASS 64 inputs x 2 policies | 8 reason sets changed | 1 verdict changed");
+        System.out.println("PASS shortcut comparison | 7 reason sets missed | 0 verdicts changed");
     }
 
     static void verifyBoundaries() {

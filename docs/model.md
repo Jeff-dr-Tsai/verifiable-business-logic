@@ -30,7 +30,25 @@
 
 這個實驗假定同一項目的版號對應不可變內容。如果允許在第 8 版下直接替換檔案，就要再記錄不可變物件版本或內容摘要。這是前置條件被推翻時，應該回到資料模型修正的例子。
 
+資料足以分辨兩段歷史後，還可以反過來問，某條規則是否需要這些事實？[從情境枚舉到邏輯化簡](logical-simplification.md) 示範如何逐一檢查資格、核准和署名對字幕規則的影響。
+
 ## 2　為函數分配責任
+
+```mermaid
+flowchart TD
+    F["版本、通路與資格快照"] --> C["共用檢核"]
+    F --> R["依媒體與政策選擇行為"]
+    C --> E["保留所有理由"]
+    R --> E
+    E --> D["決定"]
+    D --> V["呈現結果"]
+    D --> T["狀態轉換"]
+    Q["明確發布請求"] --> T
+    T --> I["新狀態與可能產生的命令"]
+    I -.-> O["外部執行與回報"]
+```
+
+讀取資料、判斷資格、改變流程狀態、執行外部命令各有明確邊界。即使這次重算得到 `PASS`，仍需要一次明確請求，才可能產生發布命令。
 
 | 邊界 | 輸入 → 輸出 | 誰負責 |
 | --- | --- | --- |
@@ -78,6 +96,24 @@ return check.apply(video);
 | 依序轉換 | `g(f(x))` | `f` 產生的每一種結果，`g` 都能處理嗎？失敗時要停在哪裡？ |
 | 獨立限制 | `R(x) = R₁(x) ∪ … ∪ Rₙ(x)` | 署名待確認與版本不符同時成立時，是否保留兩項理由？ |
 | 依序處理事件 | `sₜ₊₁ = step(sₜ, eventₜ)` | 先確認後送出，和先送出後確認，能視為同一回事嗎？ |
+
+### 兩位開發者如何一起工作
+
+甲維護核准與版本的匹配，乙修改字幕要求。兩者都只回傳自己發現的理由。負責整合的人決定如何合併理由，以及何時能從「準備發布」進入「等待確認」。下面節錄自可執行範例。
+
+```java
+static Decision decide(Facts facts, Policy policy) {
+
+    Objects.requireNonNull(policy);
+    var reasons = common.stream().filter(rule -> rule.applies().test(facts)).map(Restriction::reason);
+    var media = checkMedia(facts.media(), facts.current().channel(), policy);
+
+    return new Decision(facts, policy,
+            Stream.concat(reasons, media.stream()).collect(Collectors.toUnmodifiableSet()));
+}
+```
+
+這個方法裡沒有「字幕可以推翻版本不符」的分支。只要保留既有理由，後加入的限制就不能悄悄清掉拒絕。若未來真的需要特批，必須另外說明誰可以豁免哪一項。
 
 ### 可以推導的部分
 
