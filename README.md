@@ -54,6 +54,10 @@ PASS approval scope, command identity, duplicate request, uncertain outcome, rep
 
 ## 先定義函數，再選擇實作
 
+先圈出要回答的業務問題。「局部」指的是問題的邊界，範圍可以小到一條字幕規則，也可以大到一整套授權系統。
+
+> 利用枚舉理解問題，利用數學推導解法，再利用枚舉驗證解法。
+
 這裡刻意區分兩個詞。**函數**描述給定事實與政策時，應該得到什麼結果。**函式**是實現這個關係的一種程式寫法。相同的業務定義也可以交給一段 `if`、既有的 Strategy 或 SQL。選擇實作時，再比較人的閱讀成本、AI 需要的上下文和程式的執行成本。
 
 有兩個方向可以一起檢查。
@@ -63,6 +67,8 @@ PASS approval scope, command identity, duplicate request, uncertain outcome, rep
 
 ## 六項原則
 
+這六項工程原則有一個共同目標，讓人和 AI 都能做**局部推理（Local Reasoning）**。例如，外層仍可以提供「申請發布」這個業務介面。要解釋一筆退件，只要沿著事實、規則和理由往回看，就能指出哪一步擋下了它。
+
 | 原則 | 目的 | 在程式審查時問一句 |
 | --- | --- | --- |
 | **Data First** | 優先定義業務事實及資料結構 | 哪兩種本應有不同答案的情況，現在長得一模一樣？ |
@@ -71,6 +77,18 @@ PASS approval scope, command identity, duplicate request, uncertain outcome, rep
 | **Composition** | 透過明確的運算規則組合行為 | 交換順序、重複套用、同時命中時，各自應當發生什麼？ |
 | **Explicit State** | 狀態透過輸入與回傳值傳遞 | 發出請求與確認完成之間，系統記得什麼？ |
 | **Change Isolation** | 每次變更都能驗證影響範圍 | 哪些輸入可以改判，哪些連理由都應該相同？ |
+
+## 自足性與自洽性
+
+> **Please don't SWARM IT just to return a boolean.**
+
+你問「這支影片能發布嗎？」一群 AI 分頭追完所有呼叫，回來說「不能」。你再問「為什麼？」它們又出發了。
+
+**自足性（Self-containment）**　外層先備妥事實與政策版本，交給 `decide(facts, policy)`。要解釋昨天的決定，拿當時的輸入和對應版本的規則就能重算，無須沿著呼叫鏈再查一次今天的權限與設定。
+
+**自洽性（Self-consistency）**　`Decision` 保留事實、政策版本與理由，再由理由推導最後的決定。只要「核准版本不符」仍在，補好字幕也不會讓第 7 版的核准突然適用於第 8 版。
+
+審查時可以做個小實驗。把這筆決策交給下一位同事或 AI，看他能否就地說明為什麼不能發布，以及改變哪項事實才會改判。即使能重算出相同的答案，仍要用[獨立案例](docs/verification.md)核對規則本身是否正確。
 
 ## 從哪裡繼續讀
 
@@ -89,3 +107,7 @@ PASS approval scope, command identity, duplicate request, uncertain outcome, rep
 歡迎用[一則 Issue](https://github.com/Jeff-dr-Tsai/verifiable-business-logic/issues/new?template=counterexample.md) 提出反例、其他行業的案例，或更簡單的等價寫法。自然語言即可。也可以參考[參與方式](CONTRIBUTING.md)與[決策契約模板](templates/decision.md)。
 
 本文與範例由人與 AI 協作整理，使用虛構資料。範例只計算判斷與狀態轉換，沒有實際發布內容。跨程序併發、外部交付及人與 AI 的維護效率仍需另行驗證。
+
+## 授權
+
+本專案的研究文件與範例程式採用 [MIT 授權](LICENSE)。

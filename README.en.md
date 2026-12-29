@@ -21,6 +21,10 @@ Cross those eight combinations with eight channel and media cases. The resulting
 
 The shortcut gets all 64 verdicts right and misses seven corrections. The Java example reproduces both comparisons against a finite set of cases.
 
+Start by drawing a boundary around the question. It might cover one caption rule or an entire authorization system.
+
+> Enumerate cases to understand the problem. Use mathematics to derive a solution. Return to the cases to verify it.
+
 We first define the mathematical function a business rule should compute. We can then compare a plain conditional, a Strategy, a SQL query or a composition of functions against that definition. A counterexample can reveal either a missing fact or a condition we removed too early.
 
 ## One program, different paths to understanding it
@@ -53,6 +57,18 @@ Composing `under(policy).andThen(Decision::verdict)` gives a narrower answer. Th
 
 The proposal combines familiar practices in a reviewable contract. Teams can keep existing domain objects, strategies, factories, commands and infrastructure. The goal is to let a new contributor, human or AI, predict the effects of a change and give someone else a way to challenge that prediction.
 
+## Self-containment and self-consistency
+
+> **Please don't SWARM IT just to return a boolean.**
+
+You ask, “Can we publish this video?” A swarm of AI agents traces every call and comes back with “No.” You ask, “Why?” Off they go again.
+
+**Self-containment.** The application gathers the facts and fixes the policy version before calling `decide(facts, policy)`. To explain yesterday’s decision, replay the saved inputs with yesterday’s rules. There is no need to look up today’s permissions or settings.
+
+**Self-consistency.** A `Decision` keeps the facts, policy version and reasons. The reasons determine the verdict. Fixing the captions cannot make approval for revision 7 apply to revision 8.
+
+**Local reasoning.** Give that decision to a colleague or an AI. Can they explain why publication was blocked and what would change the verdict using just that evidence and the relevant rules? A faulty rule can reproduce the same mistake every time, so check it against [independent cases](docs/verification.md).
+
 ## Run one example
 
 Run from the repository root with JDK 21 or newer. The example has no external dependencies.
@@ -79,3 +95,7 @@ Try replacing the verdict function with one that always denies publication. It s
 When is the smallest adequate model a single method? How should explicit exceptions interact with independent restrictions? Can a developer or AI predict which decisions will change without reading the entire application? We welcome minimal counterexamples and simpler alternatives. This is a proposal for discussion. It makes no measured claim about AI productivity.
 
 Further reading in Traditional Chinese covers [the model](docs/model.md), [verification](docs/verification.md), [adoption and related work](docs/adoption.md) and [ways to contribute](CONTRIBUTING.md). The examples are fictional. The draft was developed through human and AI collaboration.
+
+## License
+
+The research documents and sample code are available under the [MIT License](LICENSE).
